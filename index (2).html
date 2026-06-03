@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Revisão N2 - Gincana Torta na Cara</title>
+    <!-- Tailwind CSS para design ágil e responsivo premium -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter para corpo e Poppins para títulos de impacto -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@700;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome para ícones premium de jogo e interface -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        title: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        brandOrange: '#ea580c',
+                        brandBlue: '#1d4ed8',
+                        brandGreen: '#15803d',
+                        brandRed: '#b91c1c',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos adicionais para efeitos refinados de apresentação */
+        body {
+            background-color: #020617; /* Slate 950 */
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        /* Custom scrollbar para o painel de navegação */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ea580c;
+        }
+        .slide-transition {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between font-sans selection:bg-orange-500 selection:text-white">
+
+<!-- BARRA SUPERIOR PERSISTENTE (Útil para o professor gerenciar o jogo) -->
+<header class="bg-slate-900/90 border-b border-slate-800 backdrop-blur px-6 py-3 flex items-center justify-between sticky top-0 z-50">
+    <div class="flex items-center gap-3">
+        <span class="bg-gradient-to-r from-orange-600 to-amber-500 text-white font-title font-black text-sm px-3 py-1 rounded-full tracking-wider shadow-lg shadow-orange-600/20">GINCANA</span>
+        <h1 class="text-xl md:text-2xl font-title font-extrabold text-white tracking-tight">Revisão N2</h1>
+    </div>
+    
+    <!-- Botões de Ações Rápidas -->
+    <div class="flex items-center gap-2">
+        <button onclick="toggleSidebar()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3.5 py-1.5 rounded-lg text-sm font-semibold flex items-center gap-2 transition" title="Ver lista de questões">
+            <i class="fa-solid fa-list-ol"></i> <span class="hidden md:inline">Painel de Questões</span>
+        </button>
+        <button onclick="toggleFullscreen()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 p-2 rounded-lg text-sm transition" title="Tela Cheia">
+            <i class="fa-solid fa-expand"></i>
+        </button>
+    </div>
+</header>
+
+<!-- PAINEL LATERAL DE QUESTÕES (SIDEBAR) -->
+<aside id="questions-sidebar" class="fixed right-0 top-[60px] bottom-0 w-80 bg-slate-900 border-l border-slate-800 shadow-2xl z-40 transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
+    <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="font-title font-bold text-slate-200 flex items-center gap-2">
+            <i class="fa-solid fa-compass text-orange-500"></i> Atalho de Slides
+        </h3>
+        <button onclick="toggleSidebar()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+    <!-- Campo de Busca rápida para o professor encontrar um assunto -->
+    <div class="p-3 border-b border-slate-800 bg-slate-950/50">
+        <div class="relative">
+            <input type="text" id="search-input" onkeyup="filterQuestions()" placeholder="Buscar por tema ou palavra..." class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-9 pr-3 py-1.5 text-sm text-slate-200 focus:outline-none focus:border-orange-500">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-500 text-sm"></i>
+        </div>
+    </div>
+    <!-- Lista de Links Rápidos -->
+    <div id="sidebar-list" class="flex-1 overflow-y-auto p-2 space-y-1">
+        <!-- Injetado dinamicamente via Javascript -->
+    </div>
+    <div class="p-3 bg-slate-950 border-t border-slate-800 text-xs text-slate-500 text-center">
+        Dica: Os gabaritos estão nos slides ímpares.
+    </div>
+</aside>
+
+<!-- CONTAINER PRINCIPAL DO SLIDE -->
+<main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 flex items-center justify-center">
+    <div id="slide-wrapper" class="w-full aspect-[16/9] min-h-[550px] bg-slate-900/40 border border-slate-800 rounded-3xl p-6 md:p-10 shadow-2xl relative overflow-hidden flex flex-col justify-between slide-transition">
+        <!-- O conteúdo do slide atual será injetado dinamicamente aqui -->
+        <div id="slide-content" class="flex-grow flex flex-col justify-center">
+            <!-- Loader Inicial -->
+            <div class="text-center">
+                <i class="fa-solid fa-spinner fa-spin text-4xl text-orange-500 mb-4"></i>
+                <p class="text-slate-400 font-semibold">Iniciando a gincana de revisão...</p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- PAINEL DE CONTROLE INFERIOR (DOCK) -->
+<footer class="bg-slate-900/90 border-t border-slate-800 px-6 py-4 backdrop-blur sticky bottom-0 z-50">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+        <!-- Navegação Primária -->
+        <div class="flex items-center gap-3 w-full md:w-auto justify-between md:justify-start">
+            <button onclick="navigateSlide(-1)" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 border border-slate-700/50 transition">
+                <i class="fa-solid fa-arrow-left"></i> Anterior
+            </button>
+            
+            <div class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-center min-w-[120px]">
+                <span id="current-slide-badge" class="font-mono text-lg font-bold text-orange-500">1 / 102</span>
+            </div>
+
+            <button onclick="navigateSlide(1)" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 border border-slate-700/50 transition">
+                Próximo <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+
+        <!-- Botão Dinâmico Central (Revelar Gabarito) -->
+        <div>
+            <button id="reveal-btn" onclick="handleCentralAction()" class="bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-500 hover:to-amber-400 text-white font-title font-black text-lg px-8 py-3 rounded-2xl shadow-xl shadow-orange-600/30 transition transform hover:scale-[1.03] flex items-center gap-2">
+                REVELAR GABARITO <i class="fa-solid fa-key"></i>
+            </button>
+        </div>
+
+        <!-- Atalhos de Teclado Informativos -->
+        <div class="hidden lg:flex items-center gap-4 text-xs text-slate-500">
+            <span class="flex items-center gap-1"><kbd class="bg-slate-800 border border-slate-700 px-1.5 py-0.5 rounded text-slate-400 font-mono">Espaço</kbd> ou <kbd class="bg-slate-800 border border-slate-700 px-1.5 py-0.5 rounded text-slate-400 font-mono">→</kbd> Gabarito / Próximo</span>
+            <span class="flex items-center gap-1"><kbd class="bg-slate-800 border border-slate-700 px-1.5 py-0.5 rounded text-slate-400 font-mono">←</kbd> Voltar</span>
+        </div>
+    </div>
+</footer>
+
+<script>
+    // Banco de Dados estruturado contendo as 50 questões fornecidas pelo usuário
+    // Foram perfeitamente embaralhadas (shuffled) para alternar entre os diversos temas:
+    // Vírus Gerais, Arboviroses, Oropouche, Hepatite B, Micologia Médica, Micoses Profundas, Oportunistas
+    const rawQuestions = [
+        {
+            modulo: "Características Gerais dos Vírus",
+            pergunta: "Qual das seguintes características é comum a todos os vírus?",
+            opcoes: {
+                A: "Possuem metabolismo próprio e independente.",
+                B: "São organismos acelulares e parasitas intracelulares obrigatórios.",
+                C: "Desenvolvem-se e replicam-se facilmente em ambientes extracelulares.",
+                D: "Apresentam simultaneamente DNA e RNA em seu nucleocapsídeo."
+            },
+            correta: "B",
+            justificativa: "Os vírus não possuem metabolismo próprio e dependem inteiramente da maquinaria de uma célula hospedeira para se replicar."
+        },
+        {
+            modulo: "Arboviroses (Geral e Dengue, Zika, Chikungunya)",
+            pergunta: "O que significa o termo \"Arbovírus\" segundo a definição da Organização Mundial da Saúde (OMS)?",
+            opcoes: {
+                A: "Vírus transmitidos exclusivamente pelo ar e secreções respiratórias.",
+                B: "Vírus mantidos na natureza através da transmissão biológica por artrópodes hematófagos.",
+                C: "Vírus que infectam apenas plantas e árvores frutíferas.",
+                D: "Vírus de transmissão estritamente hídrica."
+            },
+            correta: "B",
+            justificativa: "O termo vem de Arthropod-borne virus, indicando vírus transmitidos por artrópodes (como mosquitos e carrapatos)."
+        },
+        {
+            modulo: "Introdução à Micologia Médica",
+            pergunta: "Do total de espécies de fungos estimadas na natureza, aproximadamente quantas são descritas como tendo real importância médica e capacidade de causar micoses em humanos?",
+            opcoes: {
+                A: "Todas as 230.000 espécies.",
+                B: "Entre 100 e 150 espécies.",
+                C: "Apenas 2 espécies no mundo todo.",
+                D: "Mais de 50.000 espécies."
+            },
+            correta: "B",
+            justificativa: "Embora a biodiversidade fúngica seja imensa, uma parcela restrita (entre 100 e 150 espécies) está associada a patologias humanas regulares."
+        },
+        {
+            modulo: "Febre Oropouche (OROV)",
+            pergunta: "Qual é o agente etiológico da Febre Oropouche e qual sua classificação taxonômica de gênero?",
+            opcoes: {
+                A: "Vírus Oropouche, gênero Flavivirus.",
+                B: "Vírus Oropouche, gênero Orthobunyavirus.",
+                C: "Vírus Mayaro, gênero Alphavirus.",
+                D: "Vírus Oropouche, gênero Phlebovirus."
+            },
+            correta: "B",
+            justificativa: "O OROV pertence à família Peribunyaviridae e ao gênero Orthobunyavirus."
+        },
+        {
+            modulo: "Hepatite Viral B",
+            pergunta: "O vírus da Hepatite B (HBV) pertence a qual família viral e qual o tipo do seu material genético estrutural?",
+            opcoes: {
+                A: "Flaviviridae – RNA fita simples.",
+                B: "Hepadnaviridae – DNA parcialmente de fita dupla.",
+                C: "Picornaviridae – RNA fita dupla.",
+                D: "Retroviridae – RNA com transcriptase reversa clássica."
+            },
+            correta: "B",
+            justificativa: "O HBV é o principal vírus representante da família Hepadnaviridae, caracterizado por conter genoma de DNA parcialmente fita dupla."
+        },
+        {
+            modulo: "Micoses Profundas / Sistêmicas",
+            pergunta: "Qual é a principal porta de entrada no organismo humano para os agentes causadores de micoses sistêmicas como a Paracoccidioidomicose e a Coccidioidomicose?",
+            opcoes: {
+                A: "Picada de mosquitos hematófagos urbanos.",
+                B: "Via respiratória, por meio da inalação de conídios presentes no solo poeirento.",
+                C: "Contato direto da pele sadia com água contaminada de esgoto.",
+                D: "Ingestão de alimentos enlatados vencidos."
+            },
+            correta: "B",
+            justificativa: "A inalação de esporos/conídios suspensos no ar a partir do solo e poeira é a via clássica de infecção pulmonar primária das micoses sistêmicas."
+        },
+        {
+            modulo: "Características Gerais dos Vírus",
+            pergunta: "Como é chamada a partícula viral completa e infecciosa encontrada fora da célula hospedeira?",
+            opcoes: {
+                A: "Capsídeo.",
+                B: "Vírion.",
+                C: "Nucleocapsídeo.",
+                D: "Espícula."
+            },
+            correta: "B",
+            justificativa: "O vírion é a denominação dada à partícula viral completa, estruturada e capaz de infectar uma nova célula."
+        },
+        {
+            modulo: "Arboviroses (Geral e Dengue, Zika, Chikungunya)",
+            pergunta: "Qual é a principal família e gênero do vírus da Dengue?",
+            opcoes: {
+                A: "Togaviridae – Alphavirus.",
+                B: "Peribunyaviridae – Orthobunyavirus.",
+                C: "Flaviviridae – Flavivirus.",
+                D: "Picornaviridae – Enterovirus."
+            },
+            correta: "C",
+            justificativa: "O vírus da Dengue pertence à família Flaviviridae e ao gênero Flavivirus."
+        },
+        {
+            modulo: "Introdução à Micologia Médica",
+            pergunta: "Os fungos que causam infecções graves em ambientes hospitalares, aproveitando-se de pacientes com o sistema imunológico debilitado (como portadores de HIV ou em uso de imunossupressores), são classificados como:",
+            opcoes: {
+                A: "Fungos mutualistas primários.",
+                B: "Organismos oportunistas.",
+                C: "Parasitas obrigatórios extracelulares de plantas.",
+                D: "Fungos simbióticos estritos."
+            },
+            correta: "B",
+            justificativa: "Fungos oportunistas pertencem à microbiota normal ou ao ambiente e causam doença quando há quebra nas barreiras de defesa do hospedeiro."
+        },
+        {
+            modulo: "Febre Oropouche (OROV)",
+            pergunta: "Quem é o principal vetor de transmissão biológica urbana da Febre Oropouche?",
+            opcoes: {
+                A: "Aedes aegypti.",
+                B: "Anopheles darlingi.",
+                C: "Culicoides paraensis (conhecido popularmente como maruim ou mosquito-pólvora).",
+                D: "Ixodes scapularis (carrapato)."
+            },
+            correta: "C",
+            justificativa: "O principal vetor responsável pela transmissão epidemiológica do vírus Oropouche em ambientes habitados é o díptero Culicoides paraensis."
+        },
+        {
+            modulo: "Hepatite Viral B",
+            pergunta: "Como é denominada a partícula viral completa, esférica, infecciosa e com diâmetro de 42 nm do vírus da Hepatite B?",
+            opcoes: {
+                A: "Partícula Tubular.",
+                B: "Partícula Incompleta S.",
+                C: "Partícula de Dane.",
+                D: "Capsídeo isolado."
+            },
+            correta: "C",
+            justificativa: "A estrutura viral completa e infectante do HBV é conhecida historicamente como Partícula de Dane."
+        },
+        {
+            modulo: "Micoses Profundas / Sistêmicas",
+            pergunta: "O fungo Paracoccidioides brasiliensis, agente da Paracoccidioidomicose, possui distribuição geográfica restrita a qual região do planeta?",
+            opcoes: {
+                A: "Continente Asiático e Europa Central.",
+                B: "América Central e do Sul, com alta incidência no Brasil.",
+                C: "África Subsaariana exclusivamente.",
+                D: "Regiões árticas de extremo frio."
+            },
+            correta: "B",
+            justificativa: "A paracoccidioidomicose é uma micose estritamente neotropical, endêmica das Américas Central e do Sul."
+        },
+        {
+            modulo: "Infecções Fúngicas Oportunistas",
+            pergunta: "Qual é o gênero de fungo leveduriforme oportunista mais frequente em ambiente hospitalar, causador de infecções que variam desde sapinho na boca até candidemia grave no sangue?",
+            opcoes: {
+                A: "Aspergillus spp.",
+                B: "Candida spp.",
+                C: "Fusarium spp.",
+                D: "Paracoccidioides spp."
+            },
+            correta: "B",
+            justificativa: "O gênero Candida (como C. albicans) é o principal agente etiológico de infecções oportunistas superficiais e sistêmicas em pacientes internados."
+        },
+        {
+            modulo: "Características Gerais dos Vírus",
+            pergunta: "O capsídeo viral é uma estrutura fundamental composta por qual tipo de macromolécula?",
+            opcoes: {
+                A: "Lipídeos.",
+                B: "Carboidratos.",
+                C: "Proteínas.",
+                D: "Ácidos nucleicos."
+            },
+            correta: "C",
+            justificativa: "O capsídeo é o invólucro proteico que protege o material genético do vírus."
+        },
+        {
+            modulo: "Arboviroses (Geral e Dengue, Zika, Chikungunya)",
+            pergunta: "Quantos sorotipos diferentes do vírus da Dengue são conhecidos e circulam no mundo?",
+            opcoes: {
+                A: "Apenas 1 sorotipo.",
+                B: "2 sorotipos.",
+                C: "4 sorotipos.",
+                D: "6 sorotipos."
+            },
+            correta: "C",
+            justificativa: "Existem quatro sorotipos imunologicamente distintos: DENV-1, DENV-2, DENV-3 e DENV-4."
+        },
+        {
+            modulo: "Introdução à Micologia Médica",
+            pergunta: "Como são classificadas as micoses que atingem as camadas mais superficiais da pele, pelos, unhas ou mucosas sem invadir tecidos profundos?",
+            opcoes: {
+                A: "Micoses Sistêmicas.",
+                B: "Micoses Profundas.",
+                C: "Micoses Superficiais e Cutâneas (Dermatomicoses).",
+                D: "Micoses Subcutâneas Granulomatosas."
+            },
+            correta: "C",
+            justificativa: "Essas micoses limitam-se ao estrato córneo da epiderme e anexos queratinizados."
+        },
+        {
+            modulo: "Febre Oropouche (OROV)",
+            pergunta: "Onde e em qual hospedeiro o vírus Oropouche foi isolado pela primeira vez no Brasil, na década de 1960?",
+            opcoes: {
+                A: "No sangue de um morcego em Manaus.",
+                B: "No sangue de um bicho-preguiça (Bradypus tridactylus) em Belém/PA.",
+                C: "Em aves migratórias no Pantanal.",
+                D: "Em roedores domésticos em São Paulo."
+            },
+            correta: "B",
+            justificativa: "O primeiro isolamento do vírus OROV no Brasil ocorreu em 1960 a partir de uma amostra de bicho-preguiça capturada em Belém."
+        },
+        {
+            modulo: "Hepatite Viral B",
+            pergunta: "O comportamento replicativo intracelular do HBV assemelha-se a qual ciclo viral devido à sua capacidade de persistência crônica sem lise celular imediata?",
+            opcoes: {
+                A: "Ciclo Lítico clássico.",
+                B: "Ciclo Lisogênico.",
+                C: "Ciclo Prionico.",
+                D: "Replicação bacteriófaga destrutiva."
+            },
+            correta: "B",
+            justificativa: "O HBV assemelha-se ao ciclo lisogênico por conseguir manter seu genoma no hepatócito por longos períodos (como DNA circular covalentemente fechado ou integrado), permitindo infecções crônicas latentes."
+        },
+        {
+            modulo: "Micoses Profundas / Sistêmicas",
+            pergunta: "Epidemiologicamente, qual é o perfil de pacientes mais afetado pela forma crônica (tipo adulto) da Paracoccidioidomicose?",
+            opcoes: {
+                A: "Crianças menores de 2 anos moradoras de grandes metrópoles.",
+                B: "Mulheres jovens que trabalham em escritórios fechados.",
+                C: "Indivíduos do sexo masculino, geralmente trabalhadores rurais entre 30 e 40 anos.",
+                D: "Idosos institucionalizados em hospitais de clima frio."
+            },
+            correta: "C",
+            justificativa: "Homens em idade produtiva e com atividade laboral agrícola (contato direto com o solo rural) representam a grande maioria dos casos devido à exposição e fatores hormonais protetores nas mulheres."
+        },
+        {
+            modulo: "Infecções Fúngicas Oportunistas",
+            pergunta: "No laboratório, o uso de meios cromogênicos especiais (como o CHROMagar) serve para qual finalidade diagnóstica no gênero Candida?",
+            opcoes: {
+                A: "Contar o número exato de vírus dentro da levedura.",
+                B: "Distinguir diferentes espécies de Candida através do desenvolvimento de cores específicas nas colônias.",
+                C: "Deixar o fungo fosforescente no escuro para destruição física.",
+                D: "Testar se o fungo é resistente à penicilina."
+            },
+            correta: "B",
+            justificativa: "O ágar cromogênico reage com enzimas específicas de cada espécie de Candida, gerando colônias verdes, azuis ou rosas, auxiliando na triagem rápida de identificação."
+        },
+        {
+            modulo: "Características Gerais dos Vírus",
+            pergunta: "Alguns vírus possuem um envelope que envolve o capsídeo. Como eles adquirem esse envelope lipídico?",
+            opcoes: {
+                A: "Sintetizando seus próprios lipídeos no citoplasma.",
+                B: "Através do brotamento na membrana plasmática ou nuclear da célula hospedeira.",
+                C: "Absorvendo nutrientes diretamente do meio extracelular.",
+                D: "Roubando fragmentos de parede celular bacteriana."
+            },
+            correta: "B",
+            justificativa: "O envelope viral é uma bicamada lipídica derivada das membranas da própria célula hospedeira durante o processo de brotamento."
+        },
+        {
+            modulo: "Arboviroses (Geral e Dengue, Zika, Chikungunya)",
+            pergunta: "Na infecção pelo vírus da Dengue, as primeiras células-alvo atingidas logo após a inoculação na derme pela picada do mosquito são:",
+            opcoes: {
+                A: "Hemácias e plaquetas.",
+                B: "Células dendríticas, macrófagos e queratinócitos.",
+                C: "Neurônios e células musculares.",
+                D: "Células renais de revestimento."
+            },
+            correta: "B",
+            justificativa: "O vírus infecta inicialmente as células de defesa locais da pele (dendríticas e macrófagos) e os queratinócitos."
+        },
+        {
+            modulo: "Introdução à Micologia Médica",
+            pergunta: "O que caracteriza o fenômeno do \"Dimorfismo Térmico\" observado em alguns fungos de interesse médico?",
+            opcoes: {
+                A: "Eles morrem imediatamente quando mudam de temperatura.",
+                B: "Apresentam forma filamentosa (bolor) em temperatura ambiente (saprofítica) e forma leveduriforme a 35-37°C (parasitária).",
+                C: "Mudam de cor conforme a incidência de luz solar na cultura.",
+                D: "São capazes de fazer fotossíntese quando aquecidos."
+            },
+            correta: "B",
+            justificativa: "O dimorfismo é a capacidade de alternar a morfologia entre hifa/bolor (ambiente) e levedura (no tecido do hospedeiro humano quente)."
+        },
+        {
+            modulo: "Febre Oropouche (OROV)",
+            pergunta: "A Febre Oropouche é frequentemente subnotificada e confundida nos postos de saúde. Qual a principal razão biológica disso?",
+            opcoes: {
+                A: "Seus sintomas iniciais são idênticos aos de outras arboviroses como Dengue, Zika e Chikungunya.",
+                B: "O vírus não causa nenhum tipo de sintoma perceptível.",
+                C: "Ela só infecta animais e nunca seres humanos.",
+                D: "O teste de sangue dá positivo para malária por erro genético."
+            },
+            correta: "A",
+            justificativa: "A similaridade clínica (febre, dor de cabeça, dor muscular) faz com que muitos casos de Oropouche sejam erroneamente diagnosticados como Dengue."
+        },
+        {
+            modulo: "Hepatite Viral B",
+            pergunta: "Quais são as principais enzimas hepáticas que se alteram e servem como marcadores clínicos de inflamação e lesão no fígado durante as hepatites?",
+            opcoes: {
+                A: "Amilase e Lipase.",
+                B: "Creatinina e Ureia.",
+                C: "ALT (TGP), AST (TGO) e GGT.",
+                D: "Troponina e CK-MB."
+            },
+            correta: "C",
+            justificativa: "A elevação sanguínea das transaminases (ALT, AST) e da GGT indica diretamente lesão ou necrose dos hepatócitos."
+        },
+        {
+            modulo: "Micoses Profundas / Sistêmicas",
+            pergunta: "Além de morcegos, qual animal silvestre foi repetidamente identificado e isolado na natureza carregando o fungo P. brasiliensis em seus órgãos intestinais?",
+            opcoes: {
+                A: "Jacaré-coroa.",
+                B: "Tatu (naturalmente infectado).",
+                C: "Mico-leão-dourado.",
+                D: "Pombo urbano."
+            },
+            correta: "B",
+            justificativa: "O tatu é um importante reservatório e sentinela epidemiológica do P. brasiliensis devido ao seu hábito de cavar o solo onde o fungo vive."
+        },
+        {
+            modulo: "Infecções Fúngicas Oportunistas",
+            pergunta: "Biologicamente, qual estrutura morfológica longa e fina é considerada um importante marcador de virulência para a invasão tecidual de Candida albicans?",
+            opcoes: {
+                A: "Esporângio gigante.",
+                B: "Formação de pseudohifas e hifas verdadeiras (tubo germinativo).",
+                C: "Cápsula de polissacarídeos externa rígida.",
+                D: "Flagelo motor bacteriano."
+            },
+            correta: "B",
+            justificativa: "A transição da forma de levedura isolada para formas filamentosas (hifas/pseudohifas) permite ao fungo penetrar ativamente nos tecidos epiteliais do hospedeiro."
+        },
+        {
+            modulo: "Características Gerais dos Vírus",
+            pergunta: "Qual é a principal função das espículas (glicoproteínas) localizadas na superfície de muitos vírus?",
+            opcoes: {
+                A: "Promover a locomoção do vírus no sangue.",
+                B: "Realizar a síntese proteica do vírus.",
+                C: "Ancorar-se em receptores específicos da célula hospedeira para iniciar a infecção.",
+                D: "Digerir a parede celular de fungos."
+            },
+            correta: "C",
+            justificativa: "As espículas funcionam como chaves químicas que reconhecem e se ligam aos receptores celulares, permitindo a entrada do vírus."
+        },
+        {
+            modulo: "Arboviroses (Geral e Dengue, Zika, Chikungunya)",
+            pergunta: "O que é a Potencialização Dependente de Anticorpos (ADE) na Dengue?",
+            opcoes: {
+                A: "É quando a primeira infecção confere imunidade total imediata contra todos os sorotipos.",
+                B: "É o fenômeno onde anticorpos não neutralizantes de uma infecção passada facilitam a entrada de um novo sorotipo, aumentando o risco de formas graves.",
+                C: "É a destruição direta de vírus pelos anticorpos da vacina.",
+                D: "É a imunidade transmitida de mãe para filho através do aleitamento."
+            },
+            correta: "B",
+            justificativa: "O fenômeno de ADE ocorre em infecções secundárias por sorotipos diferentes, sendo o principal fator de risco para a dengue hemorrágica."
+        },
+        {
+            modulo: "Introdução à Micologia Médica",
+            pergunta: "Na análise macromorfológica de uma cultura fúngica laboratorial, quais características devem ser observadas visualmente na colônia?",
+            opcoes: {
+                A: "Sequenciamento genético dos nucleotídeos da parede.",
+                B: "Verso e reverso da colônia, pigmentação, textura, bordas e topografia da colônia.",
+                C: "Apenas o diâmetro exato do núcleo celular em micrômetros.",
+                D: "A presença de plasmídeos bacterianos corados."
+            },
+            correta: "B",
+            justificativa: "A macromorfologia avalia as características visíveis a olho nu do crescimento do fungo na placa de ágar (cor, relevo, textura)."
+        },
+        {
+            modulo: "Febre Oropouche (OROV)",
+            pergunta: "Qual a proporção estimada entre casos sintomáticos e assintomáticos na Febre Oropouche de acordo com os dados epidemiológicos apresentados?",
+            opcoes: {
+                A: "1:10 (muito mais assintomáticos).",
+                B: "2:1 (dois sintomáticos para cada um assintomático).",
+                C: "100% dos infectados morrem.",
+                D: "Não há registro de pessoas com sintomas."
+            },
+            correta: "B",
+            justificativa: "A relação epidemiológica demonstra uma taxa de manifestação de sintomas de 2 para 1."
+        },
+        {
+            modulo: "Hepatite Viral B",
+            pergunta: "Na interpretação do painel sorológico da Hepatite B, a presença isolada de qual anticorpo indica imunidade adquirida por meio da vacinação?",
+            opcoes: {
+                A: "HBsAg positivo.",
+                B: "Anti-HBc IgG positivo.",
+                C: "Anti-HBs positivo (com todos os outros marcadores negativos).",
+                D: "HBeAg positivo."
+            },
+            correta: "C",
+            justificativa: "O Anti-HBs é o anticorpo protetor contra o antígeno de superfície do vírus. Se estiver presente de forma isolada, confirma resposta vacinal protetora."
+        },
+        {
+            modulo: "Infecções Fúngicas Oportunistas",
+            pergunta: "Qual das seguintes medidas é uma recomendação crucial de profilaxia hospitalar para evitar o surgimento de micoses oportunistas sistêmicas em pacientes graves?",
+            opcoes: {
+                A: "Aumentar o uso indiscriminado de antibióticos de amplo espectro por longos períodos.",
+                B: "Evitar o uso desnecessário de antimicrobianos de amplo espectro e manter cuidados rigorosos na manipulação de cateteres.",
+                C: "Banhar os pacientes em soluções ricas em açúcar diariamente.",
+                D: "Desligar o sistema de filtragem de ar dos leitos cirúrgicos."
+            },
+            correta: "B",
+            justificativa: "O uso excessivo de antibióticos elimina a microbiota bacteriana competitiva, abrindo espaço para a proliferação fúngica oportunista, enquanto cateteres servem de porta de entrada direta para a corrente sanguínea."
+        },
+        {
+            modulo: "Características Gerais dos Vírus",
+            pergunta: "Em relação ao material genético, o que diferencia os vírus da grande maioria dos seres vivos celulares?",
+            opcoes: {
+                A: "Eles possuem apenas DNA de fita dupla.",
+                B: "Eles contêm apenas plasmídeos.",
+                C: "Eles podem conter DNA ou RNA como material genético, mas geralmente não ambos.",
+                D: "Eles não possuem nenhum tipo de ácido nucleico."
+            },
+            correta: "C",
+            justificativa: "Enquanto as células possuem genomas de DNA, os vírus podem ter genomas de DNA ou de RNA (fita simples ou dupla)."
+        },
+        {
+            modulo: "Arboviroses (Geral e Dengue, Zika, Chikungunya)",
+            pergunta: "Quais sorotipos da Dengue estão historicamente mais associados à ocorrência de formas graves e choque?",
+            opcoes: {
+                A: "DENV-1 e DENV-4.",
+                B: "DENV-2 e DENV-3.",
+                C: "Apenas o DENV-1.",
+                D: "Todos os sorotipos têm exatamente o mesmo risco, sem distinção."
+            },
+            correta: "B",
+            justificativa: "Os sorotipos DENV-2 e DENV-3 são estatisticamente mais vinculados a manifestações graves em casos de reinfecção."
+        },
+        {
+            modulo: "Introdução à Micologia Médica",
+            pergunta: "Qual estrutura reprodutiva dos fungos filamentosos caracteriza-se por uma porção terminal em forma de vesícula ou saco fechado contendo esporos internos?",
+            opcoes: {
+                A: "Conidióforo.",
+                B: "Esporangióforo (com esporângio).",
+                C: "Hifa septada hialina.",
+                D: "Blastoconídio isolado."
+            },
+            correta: "B",
+            justificativa: "O esporangióforo sustenta o esporângio, uma estrutura sacular fechada onde os esporangiosporos são produzidos internamente."
+        },
+        {
+            modulo: "Febre Oropouche (OROV)",
+            pergunta: "O genoma do vírus Oropouche apresenta uma característica peculiar na sua organização de fitas de RNA. Qual é essa característica?",
+            opcoes: {
+                A: "É um genoma circular de DNA bacteriano.",
+                B: "É segmentado em 3 partes (Segmentos L, M e S) de RNA fita simples sentido negativo.",
+                C: "É uma fita única de RNA de sentido positivo sem envelope.",
+                D: "É composto por proteínas puras sem nenhum ácido nucleico."
+            },
+            correta: "B",
+            justificativa: "Como membro dos Bunyaviricetes, o OROV possui genoma tripartite (três segmentos independentes de RNA: Large, Medium e Small)."
+        },
+        {
+            modulo: "Hepatite Viral B",
+            pergunta: "O que indica a presença ativa do marcador HBsAg no sangue de um paciente?",
+            opcoes: {
+                A: "Que o paciente está completamente curado.",
+                B: "Infecção ativa (aguda ou crônica) pelo vírus da Hepatite B.",
+                C: "Que ele tomou a vacina nas últimas 24 horas apenas.",
+                D: "Imunidade protetora vitalícia contra reinfecções."
+            },
+            correta: "B",
+            justificativa: "O HBsAg é o antígeno de superfície. Sua presença contínua no soro confirma que o vírus está presente no organismo."
+        },
+        {
+            modulo: "Características Gerais dos Vírus",
+            pergunta: "A maioria dos vírus de RNA realiza sua montagem em qual região da célula hospedeira?",
+            opcoes: {
+                A: "No interior do núcleo celular.",
+                B: "No citoplasma.",
+                C: "Na parede celular.",
+                D: "No interior dos lisossomos."
+            },
+            correta: "B",
+            justificativa: "De acordo com os padrões gerais virológicos dos slides, a maioria dos vírus de RNA se desenvolve e faz sua montagem no citoplasma celular."
+        },
+        {
+            modulo: "Arboviroses (Geral e Dengue, Zika, Chikungunya)",
+            pergunta: "Para o diagnóstico laboratorial da Dengue, quais exames são indicados para a detecção direta do vírus nos primeiros 5 dias de sintomas (fase aguda)?",
+            opcoes: {
+                A: "Apenas contagem de plaquetas.",
+                B: "Sorologia IgM e IgG.",
+                C: "RT-PCR e pesquisa do Antígeno NS1.",
+                D: "Teste de fixação do complemento."
+            },
+            correta: "C",
+            justificativa: "Nos primeiros 5 dias de doença, a viremia está alta, sendo ideal buscar o RNA viral (RT-PCR) ou a proteína viral circulante (NS1)."
+        },
+        {
+            modulo: "Introdução à Micologia Médica",
+            pergunta: "Diferente do esporângio, o Conidióforo é uma estrutura reprodutiva onde os esporos (conídias):",
+            opcoes: {
+                A: "Emergem livres e expostos, sem uma membrana envolvente protetora sacular.",
+                B: "Ficam escondidos dentro das raízes das plantas.",
+                C: "São sempre unicelulares e móveis por flagelos.",
+                D: "Formam-se apenas dentro do núcleo da levedura."
+            },
+            correta: "A",
+            justificativa: "Os conídios são esporos assexuados externos que se formam livres na extremidade ou nas laterais dos conidióforos."
+        },
+        {
+            modulo: "Febre Oropouche (OROV)",
+            pergunta: "No diagnóstico molecular da Febre Oropouche (RT-PCR), os ensaios são desenhados para detectar principalmente qual segmento do vírus?",
+            opcoes: {
+                A: "Segmento L.",
+                B: "Segmento M.",
+                C: "Segmento S.",
+                D: "A cápsula proteica externa."
+            },
+            correta: "C",
+            justificativa: "Os testes de diagnóstico molecular (RT-PCR em tempo real) descritos nos slides têm como alvo a detecção do segmento S do vírus."
+        },
+        {
+            modulo: "Hepatite Viral B",
+            pergunta: "Qual marcador sorológico é indicativo de alta replicação viral e maior infectividade no paciente com Hepatite B?",
+            opcoes: {
+                A: "Anti-HBs.",
+                B: "Anti-HBe.",
+                C: "HBeAg.",
+                D: "Anti-HBc IgM."
+            },
+            correta: "C",
+            justificativa: "O HBeAg é um antígeno solúvel secretado durante a replicação ativa do vírus. Sua presença indica alta carga viral e transmissibilidade."
+        },
+        {
+            modulo: "Características Gerais dos Vírus",
+            pergunta: "Qual equipamento foi historicamente crucial, a partir da década de 1930, para a visualização detalhada da estrutura dos vírus?",
+            opcoes: {
+                A: "Microscópio óptico comum.",
+                B: "Microscópio de luz ultravioleta.",
+                C: "Lupa estereoscópica.",
+                D: "Microscópio eletrônico."
+            },
+            correta: "D",
+            justificativa: "Devido ao tamanho extremamente reduzido dos vírus (nanômetros), sua estrutura só pôde ser detalhada com o surgimento da microscopia eletrônica."
+        },
+        {
+            modulo: "Arboviroses (Geral e Dengue, Zika, Chikungunya)",
+            pergunta: "A partir de qual dia do início dos sintomas da Dengue a sorologia IgM torna-se comumente detectável no sangue?",
+            opcoes: {
+                A: "Logo nas primeiras 12 horas.",
+                B: "A partir do 5º dia.",
+                C: "Somente após 30 dias.",
+                D: "No 2º dia de febre."
+            },
+            correta: "B",
+            justificativa: "Os anticorpos IgM da classe de resposta aguda atingem níveis detectáveis a partir do 5º dia de evolução da doença."
+        },
+        {
+            modulo: "Introdução à Micologia Médica",
+            pergunta: "Qual é a faixa de pH ótimo para o crescimento geral da maioria das culturas fúngicas em laboratório?",
+            opcoes: {
+                A: "pH extremamente alcalino, próximo a 14.",
+                B: "pH fortemente ácido, em torno de 1.",
+                C: "pH próximo de 6.0.",
+                D: "pH estritamente neutro de 7.4."
+            },
+            correta: "C",
+            justificativa: "Conforme os dados técnicos apresentados nos slides introdutórios, a maioria dos fungos tem preferência por um pH levemente ácido, próximo a 6.0."
+        },
+        {
+            modulo: "Febre Oropouche (OROV)",
+            pergunta: "Qual é o tratamento farmacológico preconizado para pacientes diagnosticados com Febre Oropouche?",
+            opcoes: {
+                A: "Antibióticos de amplo espectro para destruir o vírus.",
+                B: "Não há antiviral específico; o tratamento é de suporte com analgésicos e antipiréticos, evitando-se o uso de ácido acetilsalicílico (AAS).",
+                C: "Terapia com antifúngicos sistêmicos.",
+                D: "Vacinação imediata após o início dos sintomas."
+            },
+            correta: "B",
+            justificativa: "O manejo é sintomático. O uso de AAS deve ser evitado pelo risco de manifestações hemorrágicas, semelhante ao manejo da Dengue."
+        },
+        {
+            modulo: "Hepatite Viral B",
+            pergunta: "Como é produzida a vacina recombinante contra a Hepatite B disponível no Sistema Único de Saúde (SUS)?",
+            opcoes: {
+                A: "Utilizando o vírus vivo e altamente agressivo retirado de pacientes infectados.",
+                B: "Pela expressão da proteína HBsAg em sistemas de cultivo celular/vetor recombinante purificado.",
+                C: "Misturando sangue de pessoas curadas com antibióticos.",
+                D: "Através da injeção direta do DNA total do vírus purificado do solo."
+            },
+            correta: "B",
+            justificativa: "A vacina contra Hepatite B utiliza engenharia genética (tecnologia recombinante) para produzir apenas o antígeno HBsAg purificado, livre de material genético viral."
+        },
+        {
+            modulo: "Arboviroses (Geral e Dengue, Zika, Chikungunya)",
+            pergunta: "O vírus Chikungunya pertence a qual família e gênero taxonômico?",
+            opcoes: {
+                A: "Flaviviridae – Flavivirus.",
+                B: "Togaviridae – Alphavirus.",
+                C: "Rhabdoviridae – Vesiculovirus.",
+                D: "Bunyaviridae – Orthobunyavirus."
+            },
+            correta: "B",
+            justificativa: "O vírus Chikungunya (CHIKV) é classificado na família Togaviridae, dentro do gênero Alphavirus."
+        },
+        {
+            modulo: "Arboviroses (Geral e Dengue, Zika, Chikungunya)",
+            pergunta: "Qual sinal clínico diferencia marcadamente a Chikungunya da Dengue na grande maioria dos pacientes?",
+            opcoes: {
+                A: "Ausência total de febre.",
+                B: "Icterícia intensa na pele e nos olhos.",
+                C: "Poliartralgia (dor articular) intensa, por vezes persistente por meses.",
+                D: "Tosse produtiva com secreção pulmonar."
+            },
+            correta: "C",
+            justificativa: "A Chikungunya causa dores articulares severas e debilitantes que caracterizam fortemente o seu quadro clínico quando comparado à Dengue."
+        }
+    ];
+
+    // Mapeamento dos Slides:
+    // Slide 1: Tela de Entrada (Início da Gincana)
+    // Slides 2 a 101: Alternando (Pergunta, Resposta) para as 50 questões
+    const totalQuestions = rawQuestions.length; // 50
+    const totalSlides = 1 + (totalQuestions * 2); // 1 (Intro) + 100 (Perguntas/Gabaritos) = 101
+
+    // Estado geral da aplicação
+    let currentSlide = 1;
+    let selectedOption = null; // Guarda a opção clicada pelo aluno durante a pergunta para visualização local
+
+    // Executa ao carregar a página
+    window.addEventListener('DOMContentLoaded', function() {
+        buildSidebarNavigation();
+        renderSlide();
+    });
+
+    // Constrói os atalhos de slide no menu lateral para que o professor navegue facilmente
+    function buildSidebarNavigation() {
+        const sidebarList = document.getElementById('sidebar-list');
+        sidebarList.innerHTML = '';
+
+        // Link da Introdução
+        sidebarList.appendChild(createSidebarItem(1, "Início da Gincana", "fa-play text-orange-500"));
+
+        // Links de cada questão
+        for (let i = 0; i < totalQuestions; i++) {
+            const qNum = i + 1;
+            const qSlideIndex = 2 + (i * 2);
+            const aSlideIndex = qSlideIndex + 1;
+            const qData = rawQuestions[i];
+
+            // Card da Pergunta
+            sidebarList.appendChild(createSidebarItem(
+                qSlideIndex, 
+                `Q${String(qNum).padStart(2, '0')}: ${qData.modulo}`, 
+                "fa-question-circle text-amber-500"
+            ));
+        }
+    }
+
+    // Cria um item individual para a barra lateral
+    function createSidebarItem(slideIndex, text, iconClass) {
+        const btn = document.createElement('button');
+        btn.className = "w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 hover:bg-slate-800 transition text-slate-300";
+        btn.onclick = () => {
+            currentSlide = slideIndex;
+            renderSlide();
+            toggleSidebar(false); // Fecha a barra após clicar
+        };
+        btn.innerHTML = `<i class="fa-solid ${iconClass}"></i> <span class="truncate">${text}</span>`;
+        btn.setAttribute('data-slide', slideIndex);
+        return btn;
+    }
+
+    // Filtro rápido de busca na barra lateral
+    function filterQuestions() {
+        const query = document.getElementById('search-input').value.toLowerCase();
+        const items = document.getElementById('sidebar-list').children;
+        
+        for (let item of items) {
+            const text = item.textContent.toLowerCase();
+            if (text.includes(query)) {
+                item.classList.remove('hidden');
+            } else {
+                item.classList.add('hidden');
+            }
+        }
+    }
+
+    // Controla o menu de busca lateral
+    function toggleSidebar(forceState = null) {
+        const sidebar = document.getElementById('questions-sidebar');
+        if (forceState !== null) {
+            if (forceState) sidebar.classList.remove('translate-x-full');
+            else sidebar.classList.add('translate-x-full');
+        } else {
+            sidebar.classList.toggle('translate-x-full');
+        }
+    }
+
+    // Renderiza o slide ativo com base no valor de `currentSlide`
+    function renderSlide() {
+        const container = document.getElementById('slide-content');
+        const wrapper = document.getElementById('slide-wrapper');
+        const badge = document.getElementById('current-slide-badge');
+        const revealBtn = document.getElementById('reveal-btn');
+
+        // Atualiza o contador de slide inferior
+        badge.innerText = `${currentSlide} / ${totalSlides}`;
+
+        // Reseta o estado da opção selecionada temporariamente
+        selectedOption = null;
+
+        // Limpa classes de cores antigas do wrapper para evitar bugs visuais de flash
+        wrapper.className = wrapper.className.replace(/bg-gradient-to-[a-z-]+/g, '').trim();
+
+        // Determina qual tipo de slide desenhar
+        if (currentSlide === 1) {
+            // SLIDE 1: INTRODUÇÃO
+            revealBtn.innerHTML = `INICIAR GINCANA <i class="fa-solid fa-circle-play"></i>`;
+            container.innerHTML = `
+                <div class="text-center space-y-6">
+                    <span class="text-xs font-black bg-orange-600/20 text-orange-400 border border-orange-500/30 px-4 py-2 rounded-full uppercase tracking-widest inline-block mb-2">REVISÃO ATIVA PARA PROVA N2</span>
+                    <h2 class="text-5xl md:text-7xl font-title font-black text-white leading-none tracking-tight">
+                        GINCANA<br>
+                        <span class="bg-gradient-to-r from-orange-500 to-amber-400 bg-clip-text text-transparent">TORTA NA CARA</span>
+                    </h2>
+                    <p class="text-slate-400 text-lg md:text-2xl max-w-2xl mx-auto font-medium">
+                        50 Perguntas Misteriosas Embaralhadas! <br>
+                        Prepare o raciocínio rápido para não tomar a torta!
+                    </p>
+                    <div class="pt-6">
+                        <button onclick="navigateSlide(1)" class="bg-orange-600 hover:bg-orange-500 text-white font-title font-bold text-xl px-10 py-4 rounded-2xl shadow-lg shadow-orange-600/30 transform hover:scale-105 transition">
+                            VAMOS COMEÇAR <i class="fa-solid fa-rocket ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        } else {
+            // SLIDES DE PERGUNTAS E RESPOSTAS
+            // Determina qual é o índice da questão (0 a 49)
+            const qIndex = Math.floor((currentSlide - 2) / 2);
+            const qData = rawQuestions[qIndex];
+            const qNum = qIndex + 1;
+            const isQuestionSlide = (currentSlide % 2 === 0); // Slides pares são as perguntas, ímpares são as respostas
+
+            if (isQuestionSlide) {
+                // SLIDE DE PERGUNTA (SEM RESPOSTA)
+                revealBtn.innerHTML = `VER GABARITO <i class="fa-solid fa-key"></i>`;
+                
+                container.innerHTML = `
+                    <div class="space-y-6">
+                        <!-- Topo com Módulo e Contador -->
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <span class="text-xs font-bold text-orange-500 uppercase tracking-widest bg-orange-500/10 px-3 py-1.5 rounded-lg border border-orange-500/20">
+                                <i class="fa-solid fa-tag mr-1.5"></i> ${qData.modulo}
+                            </span>
+                            <span class="text-sm font-semibold text-slate-400 font-mono">QUESTÃO ${String(qNum).padStart(2, '0')}</span>
+                        </div>
+
+                        <!-- Pergunta com fonte muito grande para projeção -->
+                        <div class="my-4">
+                            <h3 class="text-2xl md:text-3xl lg:text-4xl font-title font-extrabold text-white leading-snug">
+                                ${qData.pergunta}
+                            </h3>
+                        </div>
+
+                        <!-- Grid de Opções (Visual premium de Cards Grandes) -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                            ${Object.entries(qData.opcoes).map(([letter, text]) => `
+                                <button onclick="selectOption('${letter}')" id="opt-${letter}" class="option-card bg-slate-800/60 hover:bg-slate-800 border-2 border-slate-700/60 rounded-2xl p-5 flex items-center gap-4 text-left transition transform hover:translate-y-[-2px] group">
+                                    <span class="w-11 h-11 rounded-xl bg-orange-600 group-hover:bg-orange-500 text-white flex items-center justify-center font-title font-black text-lg shadow-md shrink-0">
+                                        ${letter}
+                                    </span>
+                                    <span class="text-slate-200 text-lg md:text-xl font-semibold leading-relaxed">${text}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else {
+                // SLIDE DE GABARITO (RESPOSTA + EXPLICAÇÃO)
+                revealBtn.innerHTML = currentSlide === totalSlides
+                    ? `VOLTAR AO INÍCIO <i class="fa-solid fa-rotate-left"></i>`
+                    : `PRÓXIMA PERGUNTA <i class="fa-solid fa-arrow-right"></i>`;
+                
+                container.innerHTML = `
+                    <div class="space-y-6">
+                        <!-- Topo com Módulo e Contador -->
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <span class="text-xs font-bold text-emerald-500 uppercase tracking-widest bg-emerald-500/10 px-3 py-1.5 rounded-lg border border-emerald-500/20">
+                                <i class="fa-solid fa-circle-check mr-1.5"></i> Resposta Correta
+                            </span>
+                            <span class="text-sm font-semibold text-slate-400 font-mono">GABARITO ${String(qNum).padStart(2, '0')}</span>
+                        </div>
+
+                        <!-- Corpo da Resposta -->
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch pt-4">
+                            
+                            <!-- Bloco da Opção Correta Revelada -->
+                            <div class="lg:col-span-5 bg-gradient-to-br from-emerald-950/80 to-emerald-900/60 border-2 border-emerald-500 rounded-3xl p-8 flex flex-col justify-center items-center text-center shadow-lg shadow-emerald-950/30">
+                                <span class="text-xs font-black uppercase text-emerald-400 tracking-widest mb-2">Alternativa</span>
+                                <div class="w-24 h-24 rounded-2xl bg-emerald-500 text-white flex items-center justify-center font-title font-black text-5xl shadow-lg mb-4">
+                                    ${qData.correta}
+                                </div>
+                                <p class="text-slate-100 text-xl md:text-2xl font-bold leading-snug">
+                                    ${qData.opcoes[qData.correta]}
+                                </p>
+                            </div>
+
+                            <!-- Justificativa de Apoio Teórico -->
+                            <div class="lg:col-span-7 bg-slate-900/60 border border-slate-800 rounded-3xl p-8 flex flex-col justify-center">
+                                <h4 class="font-title font-black text-amber-400 uppercase tracking-wider text-sm mb-3">
+                                    <i class="fa-solid fa-book-open mr-2"></i> Justificativa Científica:
+                                </h4>
+                                <p class="text-slate-300 text-lg md:text-xl font-medium leading-relaxed">
+                                    ${qData.justificativa}
+                                </p>
+                            </div>
+
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Realça visualmente a barra lateral ativa
+        document.querySelectorAll('#sidebar-list button').forEach(btn => {
+            if (parseInt(btn.getAttribute('data-slide')) === currentSlide) {
+                btn.className = btn.className.replace('hover:bg-slate-800 text-slate-300', 'bg-orange-600 text-white');
+            } else {
+                btn.className = btn.className.replace('bg-orange-600 text-white', 'hover:bg-slate-800 text-slate-300');
+            }
+        });
+    }
+
+    // Permite que o professor clique em uma opção no slide de perguntas para fins de destaque na hora do voto
+    function selectOption(letter) {
+        // Reseta todos os cartões para a cor padrão
+        document.querySelectorAll('.option-card').forEach(card => {
+            card.classList.remove('border-orange-500', 'bg-slate-800', 'scale-[1.02]');
+            card.classList.add('border-slate-700/60', 'bg-slate-800/60');
+        });
+
+        // Aplica destaque à selecionada
+        const selectedCard = document.getElementById(`opt-${letter}`);
+        if (selectedCard) {
+            selectedCard.classList.remove('border-slate-700/60', 'bg-slate-800/60');
+            selectedCard.classList.add('border-orange-500', 'bg-slate-800', 'scale-[1.02]');
+        }
+        selectedOption = letter;
+    }
+
+    // Controla o botão de ação principal "GABARITO / PRÓXIMO" do rodapé
+    function handleCentralAction() {
+        if (currentSlide === 1) {
+            currentSlide = 2; // Vai para a Questão 1
+        } else if (currentSlide === totalSlides) {
+            currentSlide = 1; // Reseta ao início
+        } else {
+            currentSlide++; // Avança normalmente (alterna Q -> A ou A -> próxima Q)
+        }
+        renderSlide();
+    }
+
+    // Navega manualmente pelos botões laterais ou de atalhos
+    function navigateSlide(direction) {
+        currentSlide += direction;
+        if (currentSlide < 1) currentSlide = 1;
+        if (currentSlide > totalSlides) currentSlide = totalSlides;
+        renderSlide();
+    }
+
+    // Suporte para navegação através do Teclado (Setas e Espaço)
+    document.addEventListener('keydown', function(event) {
+        if (event.target.tagName === 'INPUT') return; // Ignora se o professor estiver digitando na busca
+
+        if (event.key === 'ArrowRight' || event.key === ' ') {
+            event.preventDefault();
+            handleCentralAction();
+        } else if (event.key === 'ArrowLeft') {
+            event.preventDefault();
+            navigateSlide(-1);
+        }
+    });
+
+    // Suporte ao modo Tela Cheia nativo para projeções
+    function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(err => {
+                console.log(`Erro ao ativar modo tela cheia: ${err.message}`);
+            });
+        } else {
+            document.exitFullscreen();
+        }
+    }
+</script>
+
+</body>
+</html>
